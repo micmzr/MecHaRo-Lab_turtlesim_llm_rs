@@ -64,8 +64,15 @@ ros2 topic pub --once /llm_cmd std_msgs/msg/String "data: 'draw a rectangle'"
 
 If foundry_local_sdk is not downloaded correctly: 
 ``` bash
-python3 -m venv .venv_foundry_local_sdk
-.venv_foundry_local_sdk/bin/pip install foundry-local-sdk
-export FOUNDRY_LOCAL_LIB_DIR="$(pwd)/.venv_foundry_local_sdk/lib/python3.14/site-packages/foundry_local_sdk/_native/linux-x64/"
+curl -fL "https://www.nuget.org/api/v2/package/Microsoft.ML.OnnxRuntimeGenAI.Cuda/0.20.0" -o genai.nupkg
+sudo unzip -j genai.nupkg "runtimes/linux-x64/native/*.so*" -d /usr/local/lib/
+curl -fL "https://www.nuget.org/api/v2/package/Microsoft.AI.Foundry.Local.Runtime/2.5.0" -o foundry.nupkg
+sudo unzip -j foundry.nupkg "runtimes/linux-x64/native/*" -d /usr/local/lib/
+curl -fL "https://www.nuget.org/api/v2/package/Microsoft.ML.OnnxRuntime.Gpu.Linux/1.32.0" -o ort.nupkg
+sudo unzip -j ort.nupkg "runtimes/linux-x64/native/*.so*" -d /usr/local/lib/
+rm -f ort.nupkg genai.nupkg foundry.nupkg
+sudo ldconfig
+```
+
 ```
 
