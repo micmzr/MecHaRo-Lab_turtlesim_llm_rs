@@ -71,6 +71,7 @@ sudo unzip -j foundry.nupkg "runtimes/linux-x64/native/*" -d /usr/local/lib/
 curl -fL "https://www.nuget.org/api/v2/package/Microsoft.ML.OnnxRuntime.Gpu.Linux/1.32.0" -o ort.nupkg
 sudo unzip -j ort.nupkg "runtimes/linux-x64/native/*.so*" -d /usr/local/lib/
 rm -f ort.nupkg genai.nupkg foundry.nupkg
+sudo chmod 0644 /usr/local/lib/libfoundry_local.so
 sudo ldconfig
 ```
 
