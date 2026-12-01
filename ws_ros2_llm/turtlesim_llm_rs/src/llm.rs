@@ -10,7 +10,7 @@ use ros_env::geometry_msgs::msg::Point as PointMsg;
 
 use foundry_local_sdk::{
     ChatSession, FoundryLocalConfig, FoundryLocalManager, 
-    Item, Request, RequestOptions, TextKind,
+    Item, Request, RequestOptions,  SearchOptions, 
 };
 
 use std::sync::{Arc, Mutex};
@@ -78,8 +78,8 @@ async fn main() -> Result<()> {
     }
 
     // let model_name = "qwen3.5-0.8b";
-    let model_name = "qwen3.5-2b";
-    // let model_name = "qwen3-vl-2b-instruct";
+    // let model_name = "qwen3.5-2b";
+    let model_name = "qwen2.5-14b";
 
     let model = catalog.get_model(model_name).await?;
 
@@ -99,6 +99,17 @@ async fn main() -> Result<()> {
     model.load().await?;
 
     let session = ChatSession::new(&model).await?;
+    session
+        .set_options(RequestOptions {
+            search: SearchOptions {
+                temperature: Some(0.7),
+                max_output_tokens: Some(256),
+                ..Default::default()
+            },
+            ..Default::default()
+        })
+        .await?;
+    
     let mut options = RequestOptions::default();
     options.search.temperature = Some(0.7);
     options.search.max_output_tokens = Some(256);
@@ -175,14 +186,9 @@ REQUIRED JSON SCHEMA:
                             let response = session.process_request(request).await.unwrap();
                             let mut final_answer = String::new();
 
-                            for item in response.items {
-                            if let Item::Text {
-                                text,
-                                kind: TextKind::Default,
-                                } = item
-                                {
-                                    final_answer.push_str(&text);
-
+                            for item in &response.items {
+                                if let Some(message) = item.as_message() {
+                                    final_answer.push_str(&message.text());
                                 }
                             }
                             
